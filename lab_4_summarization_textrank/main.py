@@ -50,7 +50,7 @@ class Sentence:
             or not isinstance(position, int)
             or isinstance(position, bool)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         self._text = text
         self._position = position
@@ -69,7 +69,7 @@ class Sentence:
               otherwise False.
         """
         if not isinstance(other, Sentence):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         return (self._text, self._position) == (other.get_text(), other.get_position())
 
@@ -135,10 +135,10 @@ class Sentence:
             encoded_sentence (EncodedSentence): Encoded sequence of integers.
         """
         if not isinstance(encoded_sentence, (tuple, list)):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
         for integer in encoded_sentence:
             if not isinstance(integer, int):
-                raise IncorrectArgumentError
+                raise IncorrectArgumentError('Invalid argument')
 
         self._encoded = tuple(encoded_sentence)
 
@@ -150,10 +150,10 @@ class Sentence:
             preprocessed_sentence (PreprocessedSentence): Preprocessed sequence of tokens.
         """
         if not isinstance(preprocessed_sentence, (tuple, list)):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
         for token in preprocessed_sentence:
             if not isinstance(token, str):
-                raise IncorrectArgumentError
+                raise IncorrectArgumentError('Invalid argument')
 
         self._preprocessed = tuple(preprocessed_sentence)
 
@@ -179,15 +179,13 @@ class SentencePreprocessor:
             not isinstance(stop_words, (tuple, list))
             or not isinstance(punctuation, (tuple, list))
         ):
-            raise IncorrectArgumentError
-
+            raise IncorrectArgumentError('Invalid argument')
         for word in stop_words:
             if not isinstance(word, str):
-                raise IncorrectArgumentError
-
+                raise IncorrectArgumentError('Invalid argument')
         for symb in punctuation:
             if not isinstance(symb, str):
-                raise IncorrectArgumentError
+                raise IncorrectArgumentError('Invalid argument')
 
         self._stop_words = tuple(stop_words)
         self._punctuation = tuple(punctuation)
@@ -215,7 +213,7 @@ class SentencePreprocessor:
             tuple[str, ...]: Clean lowercase tokens.
         """
         if not isinstance(text, str):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         cleaned_text = text.lower()
 
@@ -233,7 +231,7 @@ class SentencePreprocessor:
         """
         for sentence in sentences:
             if not isinstance(sentence, Sentence):
-                raise IncorrectArgumentError
+                raise IncorrectArgumentError('Invalid argument')
 
         for sentence in sentences:
             preprocessed_tokens = self.preprocess_text(sentence.get_text())
@@ -251,7 +249,7 @@ class SentencePreprocessor:
         """
         for token in tokens:
             if not isinstance(token, str):
-                raise IncorrectArgumentError
+                raise IncorrectArgumentError('Invalid argument')
 
         filtered_tokens = []
 
@@ -272,7 +270,7 @@ class SentencePreprocessor:
             tuple[Sentence, ...]: Sequence of sentences extracted from the text.
         """
         if not isinstance(text, str):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         format_text = ' '.join(text.replace('\n', ' ').split())
         if not format_text:
@@ -304,7 +302,7 @@ class SentencePreprocessor:
             tuple[Sentence, ...]: Sequence of preprocessed sentences extracted from the text.
         """
         if not isinstance(text, str):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         sentences = self._split_by_sentence(text)
         self._preprocess_sentences(sentences)
@@ -322,7 +320,7 @@ class SentencePreprocessor:
             tuple[str, ...]: Clean lowercase tokens without stop words.
         """
         if not isinstance(text, str):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         tokens = self._clean_and_tokenize(text)
         return self._remove_stop_words(tokens)
@@ -362,11 +360,13 @@ class SentenceEncoder:
         Args:
             tokens (Sequence[str]): Sequence of string tokens.
         """
-        if not isinstance(tokens, (tuple, list)):
-            raise IncorrectArgumentError
+        if (
+            not isinstance(tokens, (tuple, list))
+            or not all(isinstance(token, str) for token in tokens)
+        ):
+            raise IncorrectArgumentError('Invalid argument')
+
         for token in tokens:
-            if not isinstance(token, str):
-                raise IncorrectArgumentError
             if token not in self._word2id:
                 self.last += 1
                 self._word2id[token] = self.last
@@ -379,12 +379,13 @@ class SentenceEncoder:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
-        if not isinstance(sentences, (tuple, list)):
-            raise IncorrectArgumentError
-        for sentence in sentences:
-            if not isinstance(sentence, Sentence):
-                raise IncorrectArgumentError
+        if (
+            not isinstance(sentences, (tuple, list))
+            or not all(isinstance(sentence, Sentence) for sentence in sentences)
+        ):
+            raise IncorrectArgumentError('Invalid argument')
 
+        for sentence in sentences:
             preprocessed_tokens = sentence.get_preprocessed()
             self._learn_indices(preprocessed_tokens)
             encoded_sentences = tuple(
@@ -409,7 +410,7 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
         not isinstance(sequence, (list, tuple))
         or not isinstance(other_sequence, (list, tuple))
     ):
-        raise IncorrectArgumentError
+        raise IncorrectArgumentError('Invalid argument')
     if len(sequence) == 0 or len(other_sequence) == 0:
         return 0.0
 
@@ -467,9 +468,9 @@ class TextGraph:
             not isinstance(vertex1, Sentence)
             or not isinstance(vertex2, Sentence)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
         if vertex1 == vertex2:
-            raise TextGraphError
+            raise TextGraphError('Incorrect input value')
 
         self._add_vertex(vertex1)
         self._add_vertex(vertex2)
@@ -490,7 +491,7 @@ class TextGraph:
             vertex (Sentence): Vertex to add to the graph.
         """
         if not isinstance(vertex, Sentence):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         if vertex in self._vertices:
             return
@@ -513,7 +514,7 @@ class TextGraph:
             or not sentences
             or not all(isinstance(sentence, Sentence) for sentence in sentences)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         for sentence in sentences:
             self._add_vertex(sentence)
@@ -537,7 +538,7 @@ class TextGraph:
             int: Number of similar vertices.
         """
         if not isinstance(vertex, Sentence) or not vertex in self._vertices:
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         vertex_index = self._vertices.index(vertex)
         inout_score = 0
@@ -575,13 +576,12 @@ class TextGraph:
             not isinstance(vertex1, Sentence)
             or not isinstance(vertex2, Sentence)
         ):
-            raise IncorrectArgumentError
-
+            raise IncorrectArgumentError('Invalid argument')
         if (
             vertex1 not in self._vertices
             or vertex2 not in self._vertices
         ):
-            raise TextGraphError
+            raise TextGraphError('Incorrect input value')
 
         index1 = self._vertices.index(vertex1)
         index2 = self._vertices.index(vertex2)
@@ -599,9 +599,9 @@ class TextGraph:
             tuple[Sentence, ...]: Top n sentences with the highest similarity score sum.
         """
         if not isinstance(n, int):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
         if not self._vertices:
-            raise TextGraphError
+            raise TextGraphError('Incorrect input value')
 
         vertex_values = []
         for idx, vertex in enumerate(self._vertices):
@@ -633,7 +633,7 @@ class NaiveSummarizer:
             graph (TextGraph): Built graph of encoded sentences.
         """
         if not isinstance(graph, TextGraph):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         self._graph = graph
 
@@ -657,7 +657,7 @@ class NaiveSummarizer:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
         if not isinstance(n, int) or n <= 0:
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         return self._graph.get_top_n_sentences(n)
 
@@ -672,7 +672,7 @@ class NaiveSummarizer:
             str: Selected sentences in source order.
         """
         if not isinstance(n_sentences, int):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         top_n_sentences = self._get_top_n_sentences(n_sentences)
 
@@ -744,9 +744,9 @@ class TextRankSummarizer(NaiveSummarizer):
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
         if not isinstance(n, int) or n <= 0:
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
         if len(self._scores) == 0:
-            raise TextGraphError
+            raise TextGraphError('Incorrect input value')
 
         sorted_vertices = sorted(
             self._scores,
@@ -777,7 +777,7 @@ class TextRankSummarizer(NaiveSummarizer):
             or not isinstance(current_scores, dict)
             or not current_scores
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError('Invalid argument')
 
         total_sum = 0.0
         for incidental_vertex in incidental_vertices:
