@@ -285,7 +285,7 @@ class SentencePreprocessor:
         separator = ' '
         start = 0
 
-        for i, symb in enumerate(len(format_text)):
+        for i, symb in enumerate(format_text):
             is_ending = symb in sentence_endings
             has_next_sentence = i + 2 < len(format_text)
 
