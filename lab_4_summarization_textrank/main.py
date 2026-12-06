@@ -285,18 +285,18 @@ class SentencePreprocessor:
         separator = ' '
         start = 0
 
-        for idx in range(len(format_text)):
-            is_ending = format_text[idx] in sentence_endings
-            has_next_sentence = (idx + 2 < len(format_text))
+        for i, symb in enumerate(len(format_text)):
+            is_ending = symb in sentence_endings
+            has_next_sentence = i + 2 < len(format_text)
 
             if (
                 is_ending
                 and has_next_sentence
-                and format_text[idx + 1] == separator
-                and format_text[idx + 2].isupper()
+                and format_text[i + 1] == separator
+                and format_text[i + 2].isupper()
             ):
-                sentences.append(Sentence(format_text[start:idx + 1], len(sentences)))
-                start = idx + 2
+                sentences.append(Sentence(format_text[start:i + 1], len(sentences)))
+                start = i + 2
 
         sentences.append(Sentence(format_text[start:], len(sentences)))
         return tuple(sentences)
